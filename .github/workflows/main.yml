@@ -22,7 +22,7 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: Siapkan project
         run: |
-          mkdir -p www && cp index.html www/
+          mkdir -p www && cp "$(ls -S *.html | head -1)" www/index.html
           echo '{"name":"malam-ke-40","private":true,"dependencies":{"@capacitor/android":"8.6.3","@capacitor/core":"8.6.3"},"devDependencies":{"@capacitor/cli":"8.6.3"}}' > package.json
           echo '{"appId":"com.dhevv.malamke40","appName":"Malam Ke-40","webDir":"www","backgroundColor":"#000000"}' > capacitor.config.json
           npm install --no-audit --no-fund
