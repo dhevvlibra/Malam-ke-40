@@ -4,9 +4,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  pages: write
+  id-token: write
 jobs:
   build:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,7 +29,11 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
       - name: Siapkan project
         run: |
-          mkdir -p www && cp "$(ls -S *.html | head -1)" www/index.html
+          GAME="$(ls -S *.html | sed -n 1p)"
+          SITUS="$(ls -S *.html | sed -n 2p)"
+          mkdir -p www site
+          cp "$GAME" www/index.html && cp "$GAME" site/main.html && cp icon.png site/
+          if [ -n "$SITUS" ] && [ "$(stat -c%s "$SITUS")" -gt 1000 ]; then cp "$SITUS" site/index.html; else cp "$GAME" site/index.html; fi
           echo '{"name":"malam-ke-40","private":true,"dependencies":{"@capacitor/android":"8.6.3","@capacitor/core":"8.6.3"},"devDependencies":{"@capacitor/cli":"8.6.3"}}' > package.json
           echo '{"appId":"com.dhevv.malamke40","appName":"Malam Ke-40","webDir":"www","backgroundColor":"#000000"}' > capacitor.config.json
           npm install --no-audit --no-fund
@@ -61,3 +70,9 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: Malam Ke-40 v1.0.${{ github.run_number }}
           files: MalamKe40.apk
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v4
